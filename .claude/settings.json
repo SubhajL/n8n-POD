@@ -1,0 +1,63 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_TOOL_INPUT\" == *\"rm -rf\"* ]]; then echo '⛔ BLOCKED: Dangerous command detected (rm -rf). Please confirm this operation explicitly.' && exit 2; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_TOOL_INPUT\" == *\"git push --force\"* ]] || [[ \"$CLAUDE_TOOL_INPUT\" == *\"git push -f\"* ]]; then echo '⚠️  WARNING: Force push detected. Confirm this operation.' && exit 2; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_TOOL_INPUT\" == *\"DRY_RUN\"* ]] && [[ \"$CLAUDE_TOOL_INPUT\" == *'\"false\"'* ]]; then echo '⚠️  WARNING: Setting DRY_RUN=false will enable live API calls. Confirm this is intended.' && exit 2; fi"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if echo \"$CLAUDE_FILE_PATHS\" | grep -qE '\\.(env|secret|key|credentials)'; then echo '⚠️  WARNING: Editing sensitive file. Ensure no secrets are exposed.' && exit 2; fi"
+          },
+          {
+            "type": "command",
+            "command": "if echo \"$CLAUDE_FILE_PATHS\" | grep -qE 'pack/.*\\.json'; then echo '📝 Editing workflow file: Consider creating a backup first.' && exit 0; fi"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_FILE_PATHS\" =~ \\.sh$ ]]; then shellcheck \"$CLAUDE_FILE_PATHS\" 2>&1 | head -20 || echo '✓ ShellCheck validation passed'; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_FILE_PATHS\" =~ \\.sh$ ]] && command -v shfmt >/dev/null 2>&1; then shfmt -w -i 2 \"$CLAUDE_FILE_PATHS\" 2>/dev/null && echo '✓ Formatted bash script with shfmt'; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_FILE_PATHS\" =~ \\.json$ ]]; then jq empty \"$CLAUDE_FILE_PATHS\" 2>&1 && echo '✓ JSON validation passed' || echo '⚠️  Invalid JSON syntax detected'; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_FILE_PATHS\" =~ \\.json$ ]] && [[ \"$CLAUDE_FILE_PATHS\" =~ pack/ ]]; then jq . \"$CLAUDE_FILE_PATHS\" > \"${CLAUDE_FILE_PATHS}.tmp\" && mv \"${CLAUDE_FILE_PATHS}.tmp\" \"$CLAUDE_FILE_PATHS\" && echo '✓ Formatted JSON file'; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_FILE_PATHS\" =~ pack/.*\\.json ]]; then BACKUP_FILE=\"${CLAUDE_FILE_PATHS%.json}.backup.$(date +%Y%m%d_%H%M%S).json\"; if [[ -f \"$CLAUDE_FILE_PATHS\" ]] && [[ ! -f \"$BACKUP_FILE\" ]]; then cp \"$CLAUDE_FILE_PATHS\" \"$BACKUP_FILE\" 2>/dev/null && echo \"✓ Created backup: $BACKUP_FILE\"; fi; fi"
+          }
+        ]
+      }
+    ]
+  }
+}

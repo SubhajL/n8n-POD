@@ -1,0 +1,60 @@
+# Environment variables and secrets
+.env
+.env.*
+*.key
+*.secret
+*_secret_*
+credentials.json
+
+# n8n workflow backups (may contain sensitive data)
+*.backup.json
+*.working.json
+*.modified.json
+workflow_backup_*.json
+workflow_modified.json
+workflow_original.json
+
+# Test artifacts (may contain API responses with secrets)
+n8n-tests/artifacts/
+n8n-tests/reports/*_secret_*.md
+n8n-tests/reports/*_api_*.json
+
+# Backup directories
+backups/
+
+# Node modules (if any)
+node_modules/
+package-lock.json
+yarn.lock
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editor directories
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+
+# Keep sanitized test reports
+!n8n-tests/reports/*_sanitized.md
