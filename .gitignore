@@ -58,3 +58,21 @@ __pycache__/
 
 # Keep sanitized test reports
 !n8n-tests/reports/*_sanitized.md
+
+# MCP configuration with API tokens
+.mcp.json
+
+# Workflow files with hardcoded API tokens (already deployed to n8n)
+live_*.json
+api_*.json
+*.deploy.json
+*.deploy.deploy.json
+
+# Workflow definitions with potential secrets
+pack/*.json
+
+# Individual workflow files
+workflow_*.json
+
+# Original URL file
+original_url.txt
